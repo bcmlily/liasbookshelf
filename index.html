@@ -372,6 +372,17 @@
   .f-actions { display: flex; gap: 10px; margin-top: 8px; }
   .f-actions .btn { flex: 1; }
 
+  /* ---------- Masuk / mode lihat saja ---------- */
+  .head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-bottom: 4px; }
+  .auth-btn {
+    background: transparent; color: var(--paper);
+    border: 1.5px solid var(--paper); border-radius: 999px;
+    padding: 4px 12px; font-size: 13px; font-weight: 500;
+  }
+  body.readonly [data-action="add"], body.readonly #seed, body.readonly [data-recap],
+  body.readonly #d-edit, body.readonly #d-delete, body.readonly #d-progress .progress-row,
+  body.readonly #p-done, body.readonly .goal-edit { display: none !important; }
+
   /* ---------- Aksi di Rak ---------- */
   .quick { display: flex; gap: 8px; padding: 0 20px; flex-wrap: wrap; }
   .quick .btn { padding: 8px 14px; font-size: 14px; }
@@ -464,7 +475,10 @@
 <div class="app">
   <header class="head">
     <h1 class="logo">Lia’s Bookshelf</h1>
-    <div class="storage-note" id="storage-note" aria-live="polite"></div>
+    <div class="head-right">
+      <div class="storage-note" id="storage-note" aria-live="polite"></div>
+      <button type="button" class="auth-btn js-auth hidden">Masuk</button>
+    </div>
   </header>
 
   <div id="loading" class="loading">Membuka rak…</div>
@@ -510,6 +524,7 @@
         <p class="web-sub">Tumpukan buku yang sudah, sedang, dan ingin dibaca. Ketuk buku untuk membaca catatannya.</p>
         <div class="web-num" id="web-num"></div>
         <div class="chips" id="web-chips" role="group" aria-label="Saring tumpukan menurut status"></div>
+        <button type="button" class="auth-btn js-auth hidden" style="margin-top:22px">Masuk</button>
       </div>
       <div class="web-library" id="web-library"></div>
     </div>
@@ -657,6 +672,27 @@
   </div>
 </dialog>
 
+<!-- ===== Sheet masuk ===== -->
+<dialog class="sheet" id="login-sheet" aria-labelledby="l-title">
+  <form class="sheet-in" id="login-form" novalidate>
+    <div class="grabber" aria-hidden="true"></div>
+    <h2 class="f-title" id="l-title">Masuk untuk mengubah rak</h2>
+    <div class="field">
+      <label for="l-email">Email</label>
+      <input id="l-email" type="text" inputmode="email" autocomplete="username">
+    </div>
+    <div class="field">
+      <label for="l-pass">Kata sandi</label>
+      <input id="l-pass" type="password" autocomplete="current-password" style="width:100%;background:#fff;border:1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);border-radius:10px;padding:10px 12px;color:#1a1a2e">
+      <span class="err hidden" id="l-err"></span>
+    </div>
+    <div class="f-actions">
+      <button class="btn ghost" type="button" id="l-cancel">Batal</button>
+      <button class="btn ink" type="submit" id="l-submit">Masuk</button>
+    </div>
+  </form>
+</dialog>
+
 <!-- ===== Sheet target ===== -->
 <dialog class="sheet" id="goal-sheet" aria-labelledby="g-title">
   <form class="sheet-in" id="goal-form" novalidate>
@@ -675,7 +711,16 @@
 
 <div class="toast hidden" id="toast" role="status"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+/* =========================================================
+   SUPABASE — isi SUPABASE_URL dengan Project URL milikmu
+   (Supabase > Project Settings > Data API > Project URL)
+   ========================================================= */
+const SUPABASE_URL = "https://gachlbeqnqwhoxuevkmk.supabase.co";
+const SUPABASE_KEY = "sb_publishable_pNiAfJVJ7tvXlRt_SB7l0g_wqZLTh6I";
+const USE_SUPABASE = !window.claude && !!window.supabase && /^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE_URL) && !SUPABASE_URL.includes("ISI-PROJECT-ID");
+
 /* =========================================================
    KONSTANTA
    ========================================================= */
@@ -744,7 +789,10 @@ const Store = {
   onChange(fn) { this.listeners.push(fn); },
   emit() { this.listeners.forEach((fn) => fn()); },
 
+  canEdit() { return this.mode !== "supabase" || !!this.session; },
+
   async init() {
+    if (USE_SUPABASE) return this.initSupabase();
     let db = null, user = null;
     if (window.claude && typeof window.claude.use === "function") {
       try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
@@ -752,6 +800,35 @@ const Store = {
     const uid = db && user ? await user.id().catch(() => null) : null;
     if (db && uid) return this.initDb(db, uid);
     return this.initLocal();
+  },
+
+  /* ---------- Supabase ---------- */
+  async initSupabase() {
+    this.mode = "supabase";
+    this.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    try {
+      const { data } = await this.sb.auth.getSession();
+      this.session = data.session;
+    } catch (e) { this.session = null; }
+    this.sb.auth.onAuthStateChange((_ev, session) => { this.session = session; this.emit(); });
+    await this.sbLoad();
+    let t;
+    const reload = () => { clearTimeout(t); t = setTimeout(() => this.sbLoad(), 400); };
+    this.sb.channel("rak-buku")
+      .on("postgres_changes", { event: "*", schema: "public", table: "books" }, reload)
+      .on("postgres_changes", { event: "*", schema: "public", table: "settings" }, reload)
+      .subscribe();
+  },
+  async sbLoad() {
+    const [books, settings] = await Promise.all([
+      this.sb.from("books").select("*").order("created_at", { ascending: true }),
+      this.sb.from("settings").select("target").limit(1)
+    ]);
+    if (books.error) { this.failed = true; console.error(books.error); }
+    else { this.failed = false; this.books = books.data.map(fromRow); }
+    if (!settings.error && settings.data && settings.data[0]) this.profile = { target: settings.data[0].target || 12 };
+    this.ready = true;
+    this.emit();
   },
 
   initLocal() {
@@ -791,6 +868,16 @@ const Store = {
     const clean = { ...book };
     delete clean.id;
     clean.updatedAt = Date.now();
+    if (this.mode === "supabase") {
+      if (!this.session) throw { code: "auth" };
+      const { error } = await this.sb.from("books").upsert(toRow(book));
+      if (error) throw error;
+      const i = this.books.findIndex((b) => b.id === book.id);
+      const next = { ...book, updatedAt: clean.updatedAt };
+      if (i >= 0) this.books[i] = next; else this.books.push(next);
+      this.emit();
+      return;
+    }
     if (this.mode === "db") {
       await this.col.doc(book.id).set(clean);
     } else {
@@ -802,15 +889,48 @@ const Store = {
     }
   },
   async remove(id) {
+    if (this.mode === "supabase") {
+      if (!this.session) throw { code: "auth" };
+      const { error } = await this.sb.from("books").delete().eq("id", id);
+      if (error) throw error;
+      this.books = this.books.filter((b) => b.id !== id);
+      this.emit();
+      return;
+    }
     if (this.mode === "db") await this.col.doc(id).delete();
     else { this.books = this.books.filter((b) => b.id !== id); this.persistLocal(); this.emit(); }
   },
   async setTarget(target) {
     this.profile = { ...this.profile, target };
+    if (this.mode === "supabase") {
+      if (!this.session) throw { code: "auth" };
+      const { error } = await this.sb.from("settings").upsert({ user_id: this.session.user.id, target });
+      if (error) throw error;
+      this.emit();
+      return;
+    }
     if (this.mode === "db") await this.profileRef.set({ target });
     else { this.persistLocal(); this.emit(); }
   }
 };
+
+// kolom tabel Supabase (snake_case) <-> data aplikasi (camelCase)
+function toRow(b) {
+  return {
+    id: b.id, title: b.title, author: b.author, lang: b.lang || "id", status: b.status,
+    pages: b.pages || 0, current_page: b.currentPage || 0, rating: b.rating || 0, note: b.note || "",
+    style: b.style || "plain", font: b.font || "tegas", color: b.color || "putih", tilt: b.tilt || 0,
+    finished_at: b.finishedAt || null, created_at: b.createdAt || Date.now(), updated_at: Date.now()
+  };
+}
+function fromRow(r) {
+  return {
+    id: r.id, title: r.title, author: r.author, lang: r.lang, status: r.status,
+    pages: r.pages || 0, currentPage: r.current_page || 0, rating: r.rating || 0, note: r.note || "",
+    style: r.style, font: r.font, color: r.color, tilt: r.tilt || 0,
+    finishedAt: r.finished_at || "", createdAt: Number(r.created_at) || 0, updatedAt: Number(r.updated_at) || 0
+  };
+}
 
 /* =========================================================
    UTIL
@@ -893,8 +1013,17 @@ function render() {
   const note = $("storage-note");
   if (Store.mode === "db") note.textContent = Store.stale ? "Data belum tersambung, mungkin belum terbaru" : Store.failed ? "Data tidak bisa dimuat" : "Tersimpan di akunmu";
   else if (Store.mode === "local") note.textContent = "Tersimpan di browser ini";
+  else if (Store.mode === "supabase") note.textContent = Store.failed ? "Data tidak bisa dimuat" : Store.session ? "Tersinkron" : "Mode lihat saja";
+  document.body.classList.toggle("readonly", !Store.canEdit());
+  document.querySelectorAll(".js-auth").forEach((b) => {
+    b.classList.toggle("hidden", Store.mode !== "supabase");
+    b.textContent = Store.session ? "Keluar" : "Masuk";
+  });
 
   const ready = Store.mode === "local" || Store.ready;
+  if (ready && Store.mode === "supabase" && !Store.canEdit()) {
+    $("empty").querySelector("p").textContent = "Belum ada buku di rak ini.";
+  }
   $("loading").classList.toggle("hidden", ready);
   if (!ready) return;
 
@@ -1125,7 +1254,11 @@ $("d-edit").addEventListener("click", () => { const id = ui.openId; $("detail").
 
 async function safeSave(book, msg) {
   try { await Store.save(book); if (msg) toast(msg); return true; }
-  catch (e) { toast(Store.mode === "local" ? "Gagal menyimpan di browser ini." : "Gagal menyimpan. Periksa koneksi lalu coba lagi."); return false; }
+  catch (e) {
+    if (e && e.code === "auth") toast("Masuk dulu untuk mengubah rak.");
+    else toast(Store.mode === "local" ? "Gagal menyimpan di browser ini." : "Gagal menyimpan. Periksa koneksi lalu coba lagi.");
+    return false;
+  }
 }
 
 /* =========================================================
@@ -1436,6 +1569,31 @@ $("r-save").addEventListener("click", async () => {
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+});
+
+/* =========================================================
+   MASUK / KELUAR (khusus Supabase)
+   ========================================================= */
+document.addEventListener("click", async (e) => {
+  if (!e.target.closest(".js-auth")) return;
+  if (Store.session) { await Store.sb.auth.signOut(); toast("Kamu sudah keluar"); return; }
+  $("l-err").classList.add("hidden");
+  $("login-sheet").showModal();
+  setTimeout(() => $("l-email").focus(), 80);
+});
+$("l-cancel").addEventListener("click", () => $("login-sheet").close());
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = $("l-email").value.trim(), password = $("l-pass").value;
+  if (!email || !password) { $("l-err").textContent = "Isi email dan kata sandi."; $("l-err").classList.remove("hidden"); return; }
+  $("l-submit").disabled = true;
+  const { error } = await Store.sb.auth.signInWithPassword({ email, password });
+  $("l-submit").disabled = false;
+  if (error) { $("l-err").textContent = "Email atau kata sandi salah."; $("l-err").classList.remove("hidden"); return; }
+  $("l-pass").value = "";
+  $("login-sheet").close();
+  toast("Berhasil masuk");
+  Store.sbLoad();
 });
 
 /* =========================================================
