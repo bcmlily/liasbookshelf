@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B5B8F">
+<title>Lia’s Bookshelf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&family=Archivo+Narrow:wght@500;600;700&family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Pinyon+Script&family=Bebas+Neue&family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #3B5B8F;
+    --bg-2: #47689C;
+    --paper: #F7F5F0;
+    --paper-2: #ECE7DC;
+    --ink: #1C1C1C;
+    --ink-soft: #6B665E;
+    --mark: #F0B64A;
+    --danger: #B3261E;
+    --backdrop: rgba(18, 28, 48, .6);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #24395E; --bg-2: #2E4670; --paper: #E9E4D8; --paper-2: #DAD3C3;
+      --ink: #161616; --ink-soft: #5C574F; --mark: #E0A83E; --danger: #9E2A22;
+      --backdrop: rgba(6, 10, 22, .7);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #24395E; --bg-2: #2E4670; --paper: #E9E4D8; --paper-2: #DAD3C3;
+    --ink: #161616; --ink-soft: #5C574F; --mark: #E0A83E; --danger: #9E2A22;
+    --backdrop: rgba(6, 10, 22, .7);
+    color-scheme: dark;
+  }
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--paper);
+    font-family: "Archivo", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+  .hidden { display: none !important; }
+
+  .app {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 0 calc(96px + env(safe-area-inset-bottom, 0px));
+    min-height: 100vh;
+  }
+
+  /* ---------- Header ---------- */
+  .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 22px 20px 6px;
+  }
+  .logo { margin: 0; font-family: "Pinyon Script", cursive; font-weight: 400; font-size: clamp(30px, 9vw, 42px); line-height: 1.1; white-space: nowrap; }
+  .storage-note { font-size: 12px; opacity: .7; text-align: right; max-width: 15ch; line-height: 1.25; padding-bottom: 6px; }
+  .view-title { margin: 6px 20px 14px; font-size: 15px; opacity: .85; font-weight: 500; }
+
+  .section-label { margin: 22px 20px 10px; font-weight: 600; font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; }
+  .section-label small { font-weight: 400; font-size: 13px; opacity: .75; }
+
+  /* ---------- Chips ---------- */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 20px 4px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none;
+    background: transparent;
+    border: 1.5px solid var(--paper);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .chip[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+
+  /* ---------- Sedang dibaca ---------- */
+  .now { display: flex; gap: 12px; overflow-x: auto; padding: 0 20px 6px; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .now::-webkit-scrollbar { display: none; }
+  .now-card {
+    flex: none;
+    width: 82%;
+    scroll-snap-align: start;
+    display: grid;
+    grid-template-columns: 46px 1fr;
+    gap: 14px;
+    text-align: left;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .mini-spine { width: 46px; height: 74px; border-radius: 2px; background: var(--ms, var(--ink)); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+  .now-card h3 { margin: 0; font-family: "Bodoni Moda", serif; font-size: 19px; line-height: 1.15; }
+  .now-card .by { font-size: 13px; opacity: .8; margin-top: 2px; }
+  .bar { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--ink) 16%, transparent); margin-top: 12px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--ink); border-radius: 6px; }
+  .now-card .pct { font-size: 12px; margin-top: 6px; opacity: .85; }
+
+  /* ---------- Rak: tumpukan mendatar ---------- */
+  .library { padding: 30px 20px 0; }
+  .pile {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    border-bottom: 1.5px solid var(--paper);
+  }
+  .spine {
+    --lift: 0px;
+    position: relative;
+    flex: none;
+    width: var(--w);
+    height: var(--h);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 1px;
+    background: var(--c);
+    color: var(--t);
+    transform: translateX(calc(var(--x) + var(--lift))) rotate(var(--tilt));
+    transition: transform .22s ease;
+  }
+  .spine:hover, .spine:focus-visible { --lift: 10px; z-index: 2; }
+  .face {
+    position: absolute; inset: 0;
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; padding: 0 12px; overflow: hidden;
+  }
+  .face .t {
+    font-family: "Archivo Narrow", sans-serif; font-weight: 700;
+    font-size: var(--fs); line-height: 1; text-transform: uppercase; letter-spacing: .015em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 64%; flex-shrink: 1;
+  }
+  .face .a {
+    font-family: "Archivo Narrow", sans-serif; font-weight: 500;
+    font-size: var(--fa); line-height: 1; text-transform: uppercase; letter-spacing: .04em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48%; flex-shrink: 1;
+  }
+  .spine.s-split, .spine.s-invert { background: linear-gradient(to right, var(--c) 0 63%, var(--c2) 63% 100%); }
+  .spine.s-split .t, .spine.s-invert .t { max-width: 57%; }
+  .spine.s-split .a, .spine.s-invert .a { color: var(--t2); max-width: 33%; }
+  /* pilihan font judul */
+  .spine.f-modern .t { font-family: "Archivo", sans-serif; font-weight: 600; text-transform: none; letter-spacing: 0; }
+  .spine.f-display .t { font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: calc(var(--fs) * 1.3); letter-spacing: .03em; }
+  .spine.f-klasik .t { font-family: "Bodoni Moda", serif; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  .spine.f-klasik .a { font-family: "Bodoni Moda", serif; text-transform: none; letter-spacing: .02em; }
+  .spine.f-elegan .t { font-family: "Cormorant Garamond", serif; font-style: italic; font-weight: 700; text-transform: none; letter-spacing: 0; font-size: calc(var(--fs) * 1.25); }
+  .spine.f-elegan .a { font-family: "Cormorant Garamond", serif; font-style: italic; text-transform: none; font-size: calc(var(--fa) * 1.2); }
+  .spine.f-latin .t { font-family: "Pinyon Script", cursive; font-weight: 400; text-transform: none; letter-spacing: 0; font-size: var(--fss); line-height: 1.2; }
+  .spine.f-latin .o { font-size: var(--fa); line-height: 1; }
+  .spine.f-mesin .t { font-family: "Courier Prime", monospace; font-weight: 700; text-transform: none; letter-spacing: 0; }
+  .spine.f-mesin .a { font-family: "Courier Prime", monospace; text-transform: none; letter-spacing: 0; }
+
+  .preview { background: var(--bg); border-radius: 12px; padding: 18px 14px; overflow: hidden; }
+  .preview .pile { border-bottom: 0; }
+  .preview .spine { display: block; }
+  .fontpick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .fontpick button {
+    background: transparent; border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    border-radius: 10px; padding: 6px 12px; color: var(--ink); font-size: 18px; line-height: 1.2;
+  }
+  .fontpick button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .spine[data-status="reading"]::after {
+    content: ""; position: absolute; right: -16px; top: calc(50% - 5px); z-index: 1;
+    width: 24px; height: 10px; background: var(--mark);
+    clip-path: polygon(0 0, 100% 0, 72% 50%, 100% 100%, 0 100%);
+  }
+  .spine[data-status="want"] { opacity: .72; }
+
+  /* ---------- Daftar ---------- */
+  .search { margin: 0 20px 12px; position: relative; }
+  .search input {
+    width: 100%;
+    background: var(--bg-2);
+    border: 1.5px solid color-mix(in srgb, var(--paper) 45%, transparent);
+    border-radius: 12px;
+    padding: 11px 14px;
+    color: var(--paper);
+  }
+  .search input::placeholder { color: color-mix(in srgb, var(--paper) 65%, transparent); }
+  .list { list-style: none; margin: 10px 0 0; padding: 0 20px; display: grid; gap: 10px; }
+  .row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 30px 1fr auto;
+    gap: 14px;
+    align-items: center;
+    text-align: left;
+    background: var(--paper);
+    color: var(--ink);
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .row .mini-spine { width: 30px; height: 48px; }
+  .row h3 { margin: 0; font-size: 16px; line-height: 1.2; font-weight: 600; }
+  .row .by { font-size: 13px; opacity: .8; }
+  .row .side { text-align: right; font-size: 12px; }
+  .row .stars { font-size: 12px; letter-spacing: 1px; margin-top: 3px; }
+  .status-dot { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1.2px solid var(--ink); white-space: nowrap; }
+  .status-dot.reading { background: var(--ink); color: var(--paper); }
+
+  /* ---------- Statistik ---------- */
+  .stats { padding: 0 20px; display: grid; gap: 12px; }
+  .card { background: var(--paper); color: var(--ink); border-radius: 14px; padding: 18px; }
+  .goal-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .big { font-family: "Bodoni Moda", serif; font-weight: 700; font-size: 44px; line-height: 1; }
+  .goal-edit { background: transparent; border: 1.5px solid var(--ink); border-radius: 999px; padding: 4px 12px; font-size: 13px; color: var(--ink); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid2 .card .big { font-size: 34px; }
+  .label { font-size: 13px; opacity: .85; margin-top: 6px; }
+  .hbars { display: grid; gap: 10px; margin-top: 12px; }
+  .hbar { display: grid; grid-template-columns: 100px 1fr 26px; gap: 10px; align-items: center; font-size: 14px; }
+  .hbar .bar { margin: 0; height: 10px; }
+  .hbar b { text-align: right; font-weight: 600; }
+
+  /* ---------- Kosong & loading ---------- */
+  .empty { text-align: center; padding: 48px 28px; }
+  .empty h2 { font-family: "Pinyon Script", cursive; font-weight: 400; font-size: 40px; margin: 0 0 8px; }
+  .empty p { margin: 0 auto 18px; max-width: 30ch; opacity: .9; }
+  .btn {
+    border: 0;
+    border-radius: 999px;
+    padding: 11px 20px;
+    font-weight: 600;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .btn.ghost { background: transparent; color: inherit; box-shadow: inset 0 0 0 1.5px currentColor; }
+  .btn.ink { background: var(--ink); color: var(--paper); }
+  .btn.danger { background: transparent; color: var(--danger); box-shadow: inset 0 0 0 1.5px var(--danger); }
+  .btn.danger.armed { background: var(--danger); color: #fff; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .stack { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+  /* ---------- Tab bar ---------- */
+  .tabbar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(480px, 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr 76px 1fr 1fr;
+    align-items: center;
+    background: var(--paper);
+    color: var(--ink);
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+    border-radius: 18px 18px 0 0;
+    z-index: 5;
+  }
+  .tab {
+    background: transparent;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 0;
+    color: var(--ink-soft);
+  }
+  .tab svg { width: 22px; height: 22px; }
+  .tab[aria-current="page"] { color: var(--ink); font-weight: 700; }
+  .fab {
+    justify-self: center;
+    width: 58px; height: 58px;
+    margin-top: -30px;
+    border-radius: 50%;
+    border: 4px solid var(--paper);
+    background: var(--ink);
+    color: var(--paper);
+    display: grid;
+    place-items: center;
+  }
+  .fab svg { width: 26px; height: 26px; }
+  .tab:focus-visible, .fab:focus-visible { outline-color: var(--ink); }
+
+  /* ---------- Bottom sheet ---------- */
+  dialog.sheet {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0 auto;
+    width: min(480px, 100%);
+    max-width: 100%;
+    max-height: 92vh;
+    border: 0;
+    padding: 0;
+    border-radius: 20px 20px 0 0;
+    background: var(--paper);
+    color: var(--ink);
+    overflow: auto;
+  }
+  dialog.sheet[open] { animation: sheet-up .26s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } to { transform: none; opacity: 1; } }
+  dialog.sheet::backdrop { background: var(--backdrop); }
+  .sheet-in { padding: 10px 22px calc(26px + env(safe-area-inset-bottom, 0px)); }
+  .grabber { width: 40px; height: 4px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 30%, transparent); margin: 0 auto 16px; }
+  .sheet :focus-visible { outline-color: var(--ink); }
+
+  .d-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tag { border: 1.5px solid var(--ink); border-radius: 999px; padding: 2px 11px; font-size: 13px; font-weight: 500; }
+  .tag.solid { background: var(--ink); color: var(--paper); }
+  .d-title { margin: 0; font-family: "Bodoni Moda", serif; font-weight: 700; font-size: 30px; line-height: 1.08; }
+  .d-author { margin: 4px 0 0; font-size: 16px; }
+  .d-stars { margin-top: 14px; font-size: 22px; letter-spacing: 3px; }
+  .off { opacity: .25; }
+  .d-note { margin: 14px 0 0; font-family: "Bodoni Moda", serif; font-size: 17px; line-height: 1.6; white-space: pre-wrap; }
+  .d-facts { margin: 12px 0 0; font-size: 13px; opacity: .8; }
+  .progress-box { margin-top: 18px; padding: 14px; border-radius: 12px; background: var(--paper-2); }
+  .progress-row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .progress-row input { width: 90px; }
+  .d-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .d-actions .btn { flex: 1 1 auto; }
+
+  /* ---------- Form ---------- */
+  .f-title { margin: 0 0 16px; font-family: "Bodoni Moda", serif; font-size: 26px; }
+  .field { display: grid; gap: 6px; margin-bottom: 14px; }
+  .field > label, .field > .flabel { font-size: 14px; font-weight: 600; }
+  .field input[type="text"], .field input[type="number"], .field input[type="date"], .field select, .field textarea, .progress-row input {
+    width: 100%;
+    background: #fff;
+    border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    border-radius: 10px;
+    padding: 10px 12px;
+    color: #1a1a2e;
+  }
+  .field textarea { min-height: 96px; resize: vertical; }
+  .field .err { color: var(--danger); font-size: 13px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .seg button {
+    background: transparent;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .rate { display: flex; gap: 4px; }
+  .rate button { background: transparent; border: 0; font-size: 30px; line-height: 1; padding: 2px; color: var(--ink); }
+  .rate button.off { opacity: .25; }
+  .style-pick { display: flex; gap: 10px; }
+  .style-pick button { background: transparent; border: 2px solid transparent; border-radius: 6px; padding: 4px; }
+  .style-pick button[aria-pressed="true"] { border-color: var(--ink); }
+  .style-pick .mini-spine { width: 26px; height: 44px; display: block; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; }
+  .swatches button { width: 34px; height: 34px; border-radius: 50%; padding: 0; background: var(--sw); border: 1.5px solid rgba(0, 0, 0, .18); }
+  .swatches button[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 2px; }
+  .f-actions { display: flex; gap: 10px; margin-top: 8px; }
+  .f-actions .btn { flex: 1; }
+
+  /* ---------- Aksi di Rak ---------- */
+  .quick { display: flex; gap: 8px; padding: 0 20px; flex-wrap: wrap; }
+  .quick .btn { padding: 8px 14px; font-size: 14px; }
+
+  /* ---------- Versi web (pajang) ---------- */
+  body.wide .app { max-width: 1120px; padding-bottom: 56px; }
+  body.wide .tabbar { display: none; }
+  body.wide .head { display: none; }
+  body.wide .app { padding-bottom: calc(120px + env(safe-area-inset-bottom, 0px)); }
+  .web-fab {
+    display: none;
+    position: fixed;
+    right: 28px;
+    bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    z-index: 6;
+    align-items: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 999px;
+    padding: 14px 22px 14px 18px;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 16px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .28);
+  }
+  .web-fab svg { width: 20px; height: 20px; }
+  .web-fab:focus-visible { outline-color: var(--paper); outline-offset: 3px; }
+  body.wide .web-fab { display: inline-flex; }
+  @media (max-width: 760px) { .web-fab { right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); } }
+  .web {
+    display: grid;
+    grid-template-columns: minmax(260px, 360px) minmax(0, 1fr);
+    gap: 48px;
+    align-items: end;
+    padding: 48px 40px 0;
+    min-height: calc(100vh - 56px);
+  }
+  .web-side { align-self: start; position: sticky; top: calc(32px + env(safe-area-inset-top, 0px)); }
+  .web-logo { margin: 0; font-family: "Pinyon Script", cursive; font-weight: 400; font-size: clamp(64px, 8vw, 104px); line-height: .95; }
+  .web-sub { margin: 14px 0 0; font-size: 17px; opacity: .9; max-width: 30ch; }
+  .web-num { margin-top: 28px; display: flex; gap: 28px; }
+  .web-num b { display: block; font-family: "Bodoni Moda", serif; font-size: 40px; line-height: 1; }
+  .web-num span { font-size: 13px; opacity: .8; }
+  .web .chips { padding: 28px 0 0; flex-wrap: wrap; overflow: visible; }
+  .web-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+  .web-actions .btn.ghost { color: var(--paper); }
+  .web-library { padding-bottom: 8px; min-width: 0; }
+  body.wide .app { border: 0; }
+  @media (max-width: 760px) {
+    .web { grid-template-columns: minmax(0, 1fr); padding: 28px 20px 0; gap: 28px; min-height: 0; }
+    .web-side { position: static; }
+  }
+
+  /* ---------- Rekap ---------- */
+  .recap-canvas { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto; border-radius: 10px; box-shadow: 0 6px 20px rgba(0, 0, 0, .2); }
+  .recap-row { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  .recap-row select { flex: 1; background: #fff; border: 1.5px solid color-mix(in srgb, var(--ink) 35%, transparent); border-radius: 10px; padding: 9px 12px; color: #1a1a2e; }
+  .recap-note { font-size: 13px; opacity: .8; text-align: center; margin: 12px 0 0; }
+
+  /* ---------- Toast & loading ---------- */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(100px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    background: var(--paper);
+    color: var(--ink);
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, .2);
+    z-index: 20;
+    max-width: calc(100% - 40px);
+    text-align: center;
+  }
+  .loading { text-align: center; padding: 80px 20px; opacity: .85; }
+
+  @media (min-width: 520px) {
+    .app { border-left: 1px solid color-mix(in srgb, var(--paper) 20%, transparent); border-right: 1px solid color-mix(in srgb, var(--paper) 20%, transparent); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .spine { transition: none; }
+    dialog.sheet[open] { animation: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="head">
+    <h1 class="logo">Lia’s Bookshelf</h1>
+    <div class="storage-note" id="storage-note" aria-live="polite"></div>
+  </header>
+
+  <div id="loading" class="loading">Membuka rak…</div>
+
+  <!-- ===== RAK ===== -->
+  <section id="view-rak" class="hidden" aria-labelledby="t-rak">
+    <p class="view-title" id="t-rak">Rak bukumu</p>
+    <div class="quick">
+      <button type="button" class="btn ghost" data-go="web">Tampilan web</button>
+      <button type="button" class="btn ghost" data-recap>Rekap tahunan</button>
+    </div>
+    <div id="now-wrap">
+      <div class="section-label"><span>Sedang dibaca</span><small id="now-count"></small></div>
+      <div class="now" id="now"></div>
+    </div>
+    <div class="section-label"><span>Di rak</span><small id="shelf-count"></small></div>
+    <div class="chips" id="shelf-chips" role="group" aria-label="Saring rak menurut status"></div>
+    <div class="library" id="library"></div>
+  </section>
+
+  <!-- ===== DAFTAR ===== -->
+  <section id="view-daftar" class="hidden" aria-labelledby="t-daftar">
+    <p class="view-title" id="t-daftar">Semua buku</p>
+    <div class="search">
+      <label for="q" class="hidden">Cari buku</label>
+      <input id="q" type="search" placeholder="Cari judul atau penulis" autocomplete="off">
+    </div>
+    <div class="chips" id="list-chips" role="group" aria-label="Saring daftar menurut status"></div>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <!-- ===== STATISTIK ===== -->
+  <section id="view-statistik" class="hidden" aria-labelledby="t-stat">
+    <p class="view-title" id="t-stat">Ringkasan bacaan</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <!-- ===== VERSI WEB: rak saja ===== -->
+  <section id="view-web" class="hidden" aria-labelledby="web-title">
+    <div class="web">
+      <div class="web-side">
+        <h1 class="web-logo" id="web-title">Lia’s Bookshelf</h1>
+        <p class="web-sub">Tumpukan buku yang sudah, sedang, dan ingin dibaca. Ketuk buku untuk membaca catatannya.</p>
+        <div class="web-num" id="web-num"></div>
+        <div class="chips" id="web-chips" role="group" aria-label="Saring tumpukan menurut status"></div>
+      </div>
+      <div class="web-library" id="web-library"></div>
+    </div>
+  </section>
+
+  <div id="empty" class="empty hidden">
+    <h2>Raknya masih kosong</h2>
+    <p>Tambahkan buku pertamamu, atau isi dulu dengan beberapa contoh untuk melihat tampilannya.</p>
+    <div class="stack">
+      <button class="btn" type="button" data-action="add">Tambah buku</button>
+      <button class="btn ghost" type="button" id="seed">Isi dengan contoh buku</button>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar" aria-label="Navigasi">
+  <button class="tab" type="button" data-view="rak">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h16M6 20V5h3v15M10 20V8h3v12M15.5 20l-1.8-11 2.9-.5 1.9 11.3"/></svg>Rak
+  </button>
+  <button class="tab" type="button" data-view="daftar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>Daftar
+  </button>
+  <button class="fab" type="button" data-action="add" aria-label="Tambah buku">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <button class="tab" type="button" data-view="statistik">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Statistik
+  </button>
+  <button class="tab" type="button" data-view="rak" data-scroll="now" aria-label="Lanjut baca">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 3h10v18l-5-4-5 4z"/></svg>Lanjut
+  </button>
+</nav>
+
+<button type="button" class="web-fab" data-action="add">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Tambah buku
+</button>
+
+<!-- ===== Sheet detail ===== -->
+<dialog class="sheet" id="detail" aria-labelledby="d-title">
+  <div class="sheet-in">
+    <div class="grabber" aria-hidden="true"></div>
+    <div class="d-tags" id="d-tags"></div>
+    <h2 class="d-title" id="d-title"></h2>
+    <p class="d-author" id="d-author"></p>
+    <div class="d-stars" id="d-stars"></div>
+    <div class="progress-box hidden" id="d-progress"></div>
+    <p class="d-note" id="d-note"></p>
+    <p class="d-facts" id="d-facts"></p>
+    <div class="d-actions">
+      <button class="btn ink" type="button" id="d-edit">Ubah</button>
+      <button class="btn danger" type="button" id="d-delete">Hapus</button>
+      <button class="btn ghost" type="button" id="d-close">Tutup</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ===== Sheet form ===== -->
+<dialog class="sheet" id="form-sheet" aria-labelledby="f-title">
+  <form class="sheet-in" id="book-form" novalidate>
+    <div class="grabber" aria-hidden="true"></div>
+    <h2 class="f-title" id="f-title">Tambah buku</h2>
+
+    <div class="field">
+      <label for="f-judul">Judul</label>
+      <input id="f-judul" type="text" maxlength="140" autocomplete="off">
+      <span class="err hidden" id="err-judul">Isi judul bukunya dulu.</span>
+    </div>
+    <div class="field">
+      <label for="f-penulis">Penulis</label>
+      <input id="f-penulis" type="text" maxlength="100" autocomplete="off">
+      <span class="err hidden" id="err-penulis">Isi nama penulisnya dulu.</span>
+    </div>
+    <div class="field">
+      <span class="flabel" id="lbl-status">Status</span>
+      <div class="seg" id="f-status" role="group" aria-labelledby="lbl-status"></div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="f-bahasa">Bahasa</label>
+        <select id="f-bahasa"></select>
+      </div>
+      <div class="field">
+        <label for="f-hal">Jumlah halaman</label>
+        <input id="f-hal" type="number" min="1" max="5000" inputmode="numeric">
+      </div>
+    </div>
+    <div class="field" id="wrap-current">
+      <label for="f-current">Halaman terakhir dibaca</label>
+      <input id="f-current" type="number" min="0" max="5000" inputmode="numeric">
+    </div>
+    <div class="field" id="wrap-finished">
+      <label for="f-finished">Tanggal selesai</label>
+      <input id="f-finished" type="date">
+    </div>
+    <div class="field">
+      <span class="flabel" id="lbl-rate">Rating <span style="font-weight:400;opacity:.75">(ketuk lagi untuk menghapus)</span></span>
+      <div class="rate" id="f-rate" role="group" aria-labelledby="lbl-rate"></div>
+    </div>
+    <div class="field">
+      <label for="f-note">Catatan</label>
+      <textarea id="f-note" maxlength="1500" placeholder="Kesan singkat setelah membaca"></textarea>
+    </div>
+    <div class="field">
+      <span class="flabel" id="lbl-prev">Pratinjau di rak</span>
+      <div class="preview" id="f-preview" aria-labelledby="lbl-prev"></div>
+    </div>
+    <div class="field">
+      <span class="flabel" id="lbl-font">Font judul</span>
+      <div class="fontpick" id="f-font" role="group" aria-labelledby="lbl-font"></div>
+    </div>
+    <div class="field">
+      <span class="flabel" id="lbl-color">Warna punggung buku</span>
+      <div class="swatches" id="f-color" role="group" aria-labelledby="lbl-color"></div>
+    </div>
+    <div class="field">
+      <span class="flabel" id="lbl-style">Tampilan punggung buku</span>
+      <div class="style-pick" id="f-style" role="group" aria-labelledby="lbl-style"></div>
+    </div>
+    <div class="field">
+      <span class="flabel" id="lbl-tilt">Posisi di rak</span>
+      <div class="seg" id="f-tilt" role="group" aria-labelledby="lbl-tilt"></div>
+    </div>
+    <div class="f-actions">
+      <button class="btn ghost" type="button" id="f-cancel">Batal</button>
+      <button class="btn ink" type="submit" id="f-save">Simpan buku</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ===== Sheet rekap ===== -->
+<dialog class="sheet" id="recap-sheet" aria-labelledby="r-title">
+  <div class="sheet-in">
+    <div class="grabber" aria-hidden="true"></div>
+    <h2 class="f-title" id="r-title">Rekap tahunan</h2>
+    <div class="recap-row">
+      <label for="r-year" style="font-weight:600;font-size:14px">Tahun</label>
+      <select id="r-year"></select>
+    </div>
+    <canvas id="r-canvas" class="recap-canvas" width="1080" height="1920" role="img" aria-label="Pratinjau gambar rekap bacaan"></canvas>
+    <p class="recap-note" id="r-note"></p>
+    <div class="f-actions" style="margin-top:16px">
+      <button class="btn ghost" type="button" id="r-close">Tutup</button>
+      <button class="btn ink" type="button" id="r-save">Simpan gambar</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- ===== Sheet target ===== -->
+<dialog class="sheet" id="goal-sheet" aria-labelledby="g-title">
+  <form class="sheet-in" id="goal-form" novalidate>
+    <div class="grabber" aria-hidden="true"></div>
+    <h2 class="f-title" id="g-title">Target tahun ini</h2>
+    <div class="field">
+      <label for="g-target">Berapa buku mau diselesaikan?</label>
+      <input id="g-target" type="number" min="1" max="500" inputmode="numeric">
+    </div>
+    <div class="f-actions">
+      <button class="btn ghost" type="button" id="g-cancel">Batal</button>
+      <button class="btn ink" type="submit">Simpan target</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script>
+/* =========================================================
+   KONSTANTA
+   ========================================================= */
+const STATUS = {
+  reading: "Sedang dibaca",
+  want: "Ingin dibaca",
+  finished: "Selesai",
+  paused: "Dijeda",
+  dropped: "Berhenti"
+};
+const LANGS = { id: "Indonesia", en: "English", ko: "Korea", ja: "Jepang", lain: "Lainnya" };
+const STYLES = ["plain", "split", "invert"];
+const FONTS = {
+  tegas:   { name: "Tegas",     css: '"Archivo Narrow", sans-serif', w: 700, up: true },
+  modern:  { name: "Modern",    css: '"Archivo", sans-serif', w: 600 },
+  display: { name: "Display",   css: '"Bebas Neue", sans-serif', w: 400, up: true },
+  klasik:  { name: "Klasik",    css: '"Bodoni Moda", serif', w: 700 },
+  elegan:  { name: "Elegan",    css: '"Cormorant Garamond", serif', w: 700, it: true },
+  latin:   { name: "Latin",     css: '"Pinyon Script", cursive', w: 400 },
+  mesin:   { name: "Mesin tik", css: '"Courier Prime", monospace', w: 700 }
+};
+const FKEYS = Object.keys(FONTS);
+// gaya & font sebuah buku (data lama "serif"/"script" otomatis dikonversi)
+function look(b) {
+  let style = b.style, font = b.font;
+  if (!FONTS[font]) font = style === "serif" ? "klasik" : style === "script" ? "latin" : "tegas";
+  if (!STYLES.includes(style)) style = "plain";
+  return { style, font };
+}
+const STYLE_NAMES = { plain: "Polos", split: "Dua warna", invert: "Berpita" };
+const PALETTE = {
+  hitam:    { c: "#1C1C1C", t: "#F7F5F0", name: "Hitam" },
+  putih:    { c: "#F7F5F0", t: "#1C1C1C", name: "Putih" },
+  kuning:   { c: "#F0B64A", t: "#1C1C1C", name: "Kuning" },
+  terakota: { c: "#C65A34", t: "#FFF3E6", name: "Terakota" },
+  pink:     { c: "#C98A93", t: "#2A1A1E", name: "Merah muda" },
+  khaki:    { c: "#BEB48F", t: "#262318", name: "Khaki" },
+  hijau:    { c: "#3F7B5C", t: "#F7F5F0", name: "Hijau" }
+};
+const PKEYS = Object.keys(PALETTE);
+const TILTS = [[0, "Tegak"], [-4, "Miring kiri"], [4, "Miring kanan"]];
+const YEAR = new Date().getFullYear();
+const LS_KEY = "pojokbaca:v1";
+
+const SAMPLES = [
+  { title: "Bumi Manusia", color: "terakota", author: "Pramoedya Ananta Toer", lang: "id", status: "finished", rating: 5, pages: 535, style: "plain", font: "klasik", tilt: 0, finishedAt: `${YEAR}-02-14`, note: "Contoh: pembuka tetralogi yang bikin susah berhenti." },
+  { title: "Laut Bercerita", color: "khaki", author: "Leila S. Chudori", lang: "id", status: "finished", rating: 5, pages: 379, style: "split", font: "elegan", tilt: -4, finishedAt: `${YEAR}-04-02`, note: "Contoh: berat dan sunyi, perlu jeda di beberapa bab." },
+  { title: "Clean Code", color: "hitam", author: "Robert C. Martin", lang: "en", status: "reading", rating: 0, pages: 464, currentPage: 148, style: "split", font: "mesin", tilt: 0, note: "Contoh: baru sampai bab penamaan fungsi." },
+  { title: "Deep Work", color: "kuning", author: "Cal Newport", lang: "en", status: "reading", rating: 0, pages: 296, currentPage: 210, style: "invert", font: "display", tilt: -4, note: "" },
+  { title: "Filosofi Teras", color: "hijau", author: "Henry Manampiring", lang: "id", status: "finished", rating: 4, pages: 346, style: "invert", font: "tegas", tilt: 0, finishedAt: `${YEAR}-06-20`, note: "Contoh: Stoisisme versi ngobrol santai." },
+  { title: "Cantik Itu Luka", color: "pink", author: "Eka Kurniawan", lang: "id", status: "paused", rating: 3, pages: 505, currentPage: 190, style: "plain", font: "latin", tilt: 4, note: "Contoh: dijeda dulu, lanjut waktu libur." },
+  { title: "Sapiens", color: "putih", author: "Yuval Noah Harari", lang: "en", status: "dropped", rating: 2, pages: 498, style: "plain", font: "display", tilt: 0, note: "" },
+  { title: "Atomic Habits", color: "kuning", author: "James Clear", lang: "en", status: "want", rating: 0, pages: 320, style: "plain", font: "modern", tilt: 0, note: "" }
+];
+
+/* =========================================================
+   PENYIMPANAN
+   - Di claude.ai: tersimpan di akun (privat, ikut di HP & laptop)
+   - Di tempat lain (mis. Vercel): tersimpan di browser ini
+   ========================================================= */
+const Store = {
+  mode: "none",
+  books: [],
+  profile: { target: 12 },
+  listeners: [],
+  onChange(fn) { this.listeners.push(fn); },
+  emit() { this.listeners.forEach((fn) => fn()); },
+
+  async init() {
+    let db = null, user = null;
+    if (window.claude && typeof window.claude.use === "function") {
+      try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); } catch (e) { db = null; }
+    }
+    const uid = db && user ? await user.id().catch(() => null) : null;
+    if (db && uid) return this.initDb(db, uid);
+    return this.initLocal();
+  },
+
+  initLocal() {
+    this.mode = "local";
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      const data = raw ? JSON.parse(raw) : null;
+      if (data) { this.books = data.books || []; this.profile = { target: 12, ...(data.profile || {}) }; }
+    } catch (e) { /* storage tidak tersedia: tetap jalan tanpa simpan */ }
+    this.emit();
+  },
+  persistLocal() {
+    try { localStorage.setItem(LS_KEY, JSON.stringify({ books: this.books, profile: this.profile })); return true; }
+    catch (e) { return false; }
+  },
+
+  initDb(db, uid) {
+    this.mode = "db";
+    const base = db.doc(`data/users/${uid}/shelf`);
+    this.col = base.collection("books");
+    this.profileRef = db.doc(`data/users/${uid}/profile`);
+    let gotBooks = false;
+    const timer = setTimeout(() => { if (!gotBooks) { this.stale = true; this.emit(); } }, 10000);
+    this.col.onSnapshot((snap) => {
+      this.books = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      if (!snap.metadata.fromCache) { gotBooks = true; this.stale = false; clearTimeout(timer); }
+      this.ready = true;
+      this.emit();
+    }, () => { clearTimeout(timer); this.ready = true; this.failed = true; this.emit(); });
+    this.profileRef.onSnapshot((snap) => {
+      if (snap.exists) this.profile = { target: 12, ...snap.data() };
+      this.emit();
+    }, () => {});
+  },
+
+  async save(book) {
+    const clean = { ...book };
+    delete clean.id;
+    clean.updatedAt = Date.now();
+    if (this.mode === "db") {
+      await this.col.doc(book.id).set(clean);
+    } else {
+      const i = this.books.findIndex((b) => b.id === book.id);
+      if (i >= 0) this.books[i] = { ...book, updatedAt: clean.updatedAt };
+      else this.books.push({ ...book, updatedAt: clean.updatedAt });
+      if (!this.persistLocal()) throw new Error("local");
+      this.emit();
+    }
+  },
+  async remove(id) {
+    if (this.mode === "db") await this.col.doc(id).delete();
+    else { this.books = this.books.filter((b) => b.id !== id); this.persistLocal(); this.emit(); }
+  },
+  async setTarget(target) {
+    this.profile = { ...this.profile, target };
+    if (this.mode === "db") await this.profileRef.set({ target });
+    else { this.persistLocal(); this.emit(); }
+  }
+};
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const hash = (s) => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+const newId = () => "b" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const stars = (r) => r ? `${"★".repeat(r)}<span class="off">${"★".repeat(5 - r)}</span>` : "";
+const pct = (b) => b.pages ? Math.min(100, Math.round(((b.currentPage || 0) / b.pages) * 100)) : 0;
+const fmtDate = (s) => { try { return new Date(s + "T00:00:00").toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" }); } catch (e) { return s; } };
+const today = () => new Date().toISOString().slice(0, 10);
+
+// warna punggung: c/t = blok utama, c2/t2 = blok bawah (dua warna & berpita)
+function spineColors(b) {
+  const key = PALETTE[b.color] ? b.color : PKEYS[hash((b.id || "") + b.title) % PKEYS.length];
+  const p = PALETTE[key];
+  if (b.style === "split") {
+    const k2 = PKEYS[(PKEYS.indexOf(key) + 2 + (hash(b.title || "x") % 4)) % PKEYS.length];
+    return { c: p.c, t: p.t, c2: PALETTE[k2].c, t2: PALETTE[k2].t };
+  }
+  if (b.style === "invert") {
+    const base = key === "putih" ? PALETTE.hitam : PALETTE.putih;
+    return { c: base.c, t: base.t, c2: p.c, t2: p.t };
+  }
+  return { c: p.c, t: p.t, c2: p.c, t2: p.t };
+}
+function spineBg(b) {
+  b = { ...b, style: look(b).style };
+  const v = spineColors(b);
+  return (b.style === "split" || b.style === "invert") ? `linear-gradient(to bottom, ${v.c} 0 60%, ${v.c2} 60%)` : v.c;
+}
+
+let toastT;
+function toast(msg) {
+  const t = $("toast");
+  t.textContent = msg;
+  t.classList.remove("hidden");
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.classList.add("hidden"), 2600);
+}
+
+/* =========================================================
+   STATE UI & NAVIGASI
+   ========================================================= */
+const ui = { view: "rak", shelfFilter: "all", listFilter: "all", webFilter: "all", q: "", openId: null, form: null };
+const VIEWS = ["rak", "daftar", "statistik", "web"];
+
+function readHash() {
+  const h = location.hash.replace("#", "");
+  return VIEWS.includes(h) ? h : "rak";
+}
+function go(view) {
+  if (location.hash.replace("#", "") !== view) location.hash = view;
+  else { ui.view = view; render(); }
+}
+window.addEventListener("hashchange", () => { ui.view = readHash(); render(); window.scrollTo(0, 0); });
+
+document.querySelectorAll(".tab").forEach((t) => t.addEventListener("click", () => {
+  go(t.dataset.view);
+  if (t.dataset.scroll) setTimeout(() => $("now-wrap").scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+}));
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-action='add']");
+  if (a) openForm(null);
+});
+
+function chipRow(el, current, key) {
+  const counts = {};
+  Store.books.forEach((b) => { counts[b.status] = (counts[b.status] || 0) + 1; });
+  const opts = [["all", `Semua ${Store.books.length}`], ...Object.keys(STATUS).filter((s) => counts[s]).map((s) => [s, `${STATUS[s]} ${counts[s]}`])];
+  el.innerHTML = opts.map(([v, l]) => `<button type="button" class="chip" data-v="${v}" aria-pressed="${current === v}">${esc(l)}</button>`).join("");
+  el.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => { ui[key] = c.dataset.v; render(); }));
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function render() {
+  const note = $("storage-note");
+  if (Store.mode === "db") note.textContent = Store.stale ? "Data belum tersambung, mungkin belum terbaru" : Store.failed ? "Data tidak bisa dimuat" : "Tersimpan di akunmu";
+  else if (Store.mode === "local") note.textContent = "Tersimpan di browser ini";
+
+  const ready = Store.mode === "local" || Store.ready;
+  $("loading").classList.toggle("hidden", ready);
+  if (!ready) return;
+
+  document.querySelectorAll(".tab").forEach((t) => {
+    if (t.dataset.scroll) return;
+    t.toggleAttribute("aria-current", t.dataset.view === ui.view);
+    if (t.dataset.view === ui.view) t.setAttribute("aria-current", "page");
+  });
+
+  document.body.classList.toggle("wide", ui.view === "web" && Store.books.length > 0);
+  const empty = Store.books.length === 0;
+  $("empty").classList.toggle("hidden", !empty);
+  VIEWS.forEach((v) => $("view-" + v).classList.toggle("hidden", empty || ui.view !== v));
+  if (empty) return;
+
+  if (ui.view === "rak") renderRak();
+  if (ui.view === "daftar") renderDaftar();
+  if (ui.view === "statistik") renderStats();
+  if (ui.view === "web") renderWeb();
+}
+
+function renderWeb() {
+  const B = Store.books;
+  const done = B.filter((b) => b.status === "finished");
+  const pages = done.reduce((s, b) => s + (b.pages || 0), 0);
+  $("web-num").innerHTML = `<div><b>${B.length}</b><span>buku di tumpukan</span></div><div><b>${done.length}</b><span>selesai</span></div><div><b>${pages.toLocaleString("id-ID")}</b><span>halaman</span></div>`;
+  chipRow($("web-chips"), ui.webFilter, "webFilter");
+  const list = B.filter((b) => ui.webFilter === "all" || b.status === ui.webFilter).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  const lib = $("web-library");
+  if (!list.length) { lib.innerHTML = `<p class="empty">Tidak ada buku dengan status ini.</p>`; return; }
+  const avail = Math.min(620, lib.clientWidth - 40);
+  const k = avail > 480 ? 1.35 : 1.1;
+  lib.innerHTML = `<div class="pile">${list.map((b) => spineHTML(b, avail, true, k)).join("")}</div>`;
+  fitText(lib);
+}
+
+document.addEventListener("click", (e) => {
+  const g = e.target.closest("[data-go]");
+  if (g) { go(g.dataset.go); return; }
+  if (e.target.closest("[data-recap]")) openRecap();
+});
+
+function miniSpine(b) { return `<span class="mini-spine" style="--ms:${spineBg(b)}" aria-hidden="true"></span>`; }
+
+function renderRak() {
+  const reading = Store.books.filter((b) => b.status === "reading").sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+  $("now-wrap").classList.toggle("hidden", !reading.length);
+  $("now-count").textContent = reading.length ? `${reading.length} buku` : "";
+  $("now").innerHTML = reading.map((b) => `
+    <button type="button" class="now-card" data-id="${esc(b.id)}">
+      ${miniSpine(b)}
+      <span>
+        <h3>${esc(b.title)}</h3>
+        <div class="by">${esc(b.author)}</div>
+        <div class="bar"><span style="width:${pct(b)}%"></span></div>
+        <div class="pct">${b.pages ? `Halaman ${b.currentPage || 0} dari ${b.pages} (${pct(b)}%)` : "Jumlah halaman belum diisi"}</div>
+      </span>
+    </button>`).join("");
+
+  chipRow($("shelf-chips"), ui.shelfFilter, "shelfFilter");
+  const list = Store.books
+    .filter((b) => ui.shelfFilter === "all" || b.status === ui.shelfFilter)
+    .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  $("shelf-count").textContent = `${list.length} buku`;
+  renderShelf(list);
+}
+
+function geometry(b, avail, k = 1) {
+  const h = Math.round(Math.min(46, Math.max(20, (b.pages || 300) / 11)) * k);
+  const w = Math.round(avail * (0.64 + (hash(b.id + b.title) % 30) / 100));
+  const room = Math.max(0, (avail - w) / 2);
+  const x = Math.round((((hash(b.title + b.id) % 21) - 10) / 10) * Math.min(room, 22));
+  const tilt = ((b.tilt || 0) * 0.3).toFixed(2);
+  const fs = Math.min(h * 0.48, 17 * k);
+  const fa = Math.max(8, Math.min(fs * 0.68, 11 * k));
+  const fss = Math.min(h * 0.7, 24 * k);
+  return { w, h, x, tilt, fs, fa, fss };
+}
+
+function spineHTML(b, avail, interactive = true, k = 1) {
+  const g = geometry(b, avail, k);
+  const L = look(b);
+  const v = spineColors({ ...b, style: L.style });
+  const o = L.font === "latin" ? `<span class="o" aria-hidden="true">✦</span>` : "";
+  const vars = `--c:${v.c};--t:${v.t};--c2:${v.c2};--t2:${v.t2};--w:${g.w}px;--h:${g.h}px;--x:${interactive ? g.x : 0}px;--tilt:${g.tilt}deg;--fs:${g.fs.toFixed(1)}px;--fa:${g.fa.toFixed(1)}px;--fss:${g.fss.toFixed(1)}px`;
+  const inner = `<span class="face">${o}<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span></span>`;
+  return interactive
+    ? `<button type="button" class="spine s-${L.style} f-${L.font}" data-id="${esc(b.id)}" data-status="${esc(b.status)}" aria-label="${esc(`${b.title}, ${b.author}. ${STATUS[b.status] || ""}`)}" style="${vars}">${inner}</button>`
+    : `<span class="spine s-${L.style} f-${L.font}" data-status="${esc(b.status)}" style="${vars}" aria-hidden="true">${inner}</span>`;
+}
+
+function renderShelf(list) {
+  const lib = $("library");
+  if (!list.length) { lib.innerHTML = `<p class="empty" style="padding:30px 10px">Tidak ada buku dengan status ini.</p>`; return; }
+  const avail = Math.min(440, lib.clientWidth - 40);
+  lib.innerHTML = `<div class="pile">${list.map((b) => spineHTML(b, avail)).join("")}</div>`;
+  fitText(lib);
+}
+
+function fitText(root) {
+  root.querySelectorAll(".spine").forEach((sp) => {
+    const face = sp.querySelector(".face");
+    const fits = (el) => el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth;
+    [[".t", sp.classList.contains("f-latin") ? "--fss" : "--fs"], [".a", "--fa"]].forEach(([sel, v]) => {
+      const el = sp.querySelector(sel);
+      let size = parseFloat(sp.style.getPropertyValue(v));
+      let guard = 40;
+      while ((!fits(el) || !fits(face)) && size > 7 && guard--) { size -= 0.5; sp.style.setProperty(v, size + "px"); }
+    });
+  });
+}
+
+function renderDaftar() {
+  chipRow($("list-chips"), ui.listFilter, "listFilter");
+  const q = ui.q.trim().toLowerCase();
+  const order = Object.keys(STATUS);
+  const list = Store.books
+    .filter((b) => ui.listFilter === "all" || b.status === ui.listFilter)
+    .filter((b) => !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q))
+    .sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || a.title.localeCompare(b.title, "id"));
+  $("list").innerHTML = list.length ? list.map((b) => `
+    <li><button type="button" class="row" data-id="${esc(b.id)}">
+      ${miniSpine(b)}
+      <span><h3>${esc(b.title)}</h3><div class="by">${esc(b.author)}</div></span>
+      <span class="side"><span class="status-dot ${b.status === "reading" ? "reading" : ""}">${esc(STATUS[b.status] || "")}</span>
+        <div class="stars">${b.status === "reading" && b.pages ? `${pct(b)}%` : stars(b.rating)}</div></span>
+    </button></li>`).join("")
+    : `<li class="empty" style="padding:30px 0">Tidak ada buku yang cocok dengan “${esc(ui.q)}”.</li>`;
+}
+$("q").addEventListener("input", (e) => { ui.q = e.target.value; renderDaftar(); });
+
+function renderStats() {
+  const B = Store.books;
+  const doneYear = B.filter((b) => b.status === "finished" && (b.finishedAt || "").startsWith(String(YEAR)));
+  const target = Store.profile.target || 12;
+  const pagesDone = B.filter((b) => b.status === "finished").reduce((s, b) => s + (b.pages || 0), 0)
+    + B.filter((b) => b.status !== "finished").reduce((s, b) => s + (b.currentPage || 0), 0);
+  const rated = B.filter((b) => b.rating);
+  const avg = rated.length ? (rated.reduce((s, b) => s + b.rating, 0) / rated.length).toFixed(1).replace(".", ",") : "–";
+  const byStatus = Object.keys(STATUS).map((s) => [STATUS[s], B.filter((b) => b.status === s).length]);
+  const byLang = Object.keys(LANGS).map((l) => [LANGS[l], B.filter((b) => b.lang === l).length]).filter(([, n]) => n);
+  const max = Math.max(1, ...byStatus.map(([, n]) => n), ...byLang.map(([, n]) => n));
+  const bars = (rows) => rows.map(([l, n]) => `<div class="hbar"><span>${esc(l)}</span><div class="bar"><span style="width:${(n / max) * 100}%"></span></div><b>${n}</b></div>`).join("");
+  const p = Math.min(100, Math.round((doneYear.length / target) * 100));
+
+  $("stats").innerHTML = `
+    <div class="card">
+      <div class="goal-top">
+        <div><div class="big">${doneYear.length}<span style="font-size:22px;opacity:.6"> / ${target}</span></div>
+        <div class="label">buku selesai di ${YEAR}</div></div>
+        <button type="button" class="goal-edit" id="goal-edit">Ubah target</button>
+      </div>
+      <div class="bar" style="height:10px"><span style="width:${p}%"></span></div>
+      <div class="label">${doneYear.length >= target ? "Target tercapai. Mau naikkan targetnya?" : `${target - doneYear.length} buku lagi menuju target`}</div>
+    </div>
+    <div class="grid2">
+      <div class="card"><div class="big">${pagesDone.toLocaleString("id-ID")}</div><div class="label">halaman dibaca</div></div>
+      <div class="card"><div class="big">${avg}</div><div class="label">rata-rata rating dari ${rated.length} buku</div></div>
+    </div>
+    <div class="card"><b>Menurut status</b><div class="hbars">${bars(byStatus)}</div></div>
+    ${byLang.length ? `<div class="card"><b>Menurut bahasa</b><div class="hbars">${bars(byLang)}</div></div>` : ""}`;
+  $("goal-edit").addEventListener("click", () => { $("g-target").value = target; $("goal-sheet").showModal(); });
+}
+
+/* =========================================================
+   DETAIL
+   ========================================================= */
+document.addEventListener("click", (e) => {
+  const el = e.target.closest("[data-id]");
+  if (el && !e.target.closest("dialog")) openDetail(el.dataset.id);
+});
+
+function openDetail(id) {
+  const b = Store.books.find((x) => x.id === id);
+  if (!b) return;
+  ui.openId = id;
+  $("d-tags").innerHTML = `<span class="tag solid">${esc(STATUS[b.status])}</span><span class="tag">${esc(LANGS[b.lang] || b.lang)}</span>`;
+  $("d-title").textContent = b.title;
+  $("d-author").textContent = b.author;
+  $("d-stars").innerHTML = b.rating ? `<span aria-label="Rating ${b.rating} dari 5">${stars(b.rating)}</span>` : "";
+  $("d-note").textContent = b.note || "";
+  const facts = [b.pages && `${b.pages} halaman`, b.status === "finished" && b.finishedAt && `selesai ${fmtDate(b.finishedAt)}`].filter(Boolean);
+  $("d-facts").textContent = facts.join(", ");
+
+  const pb = $("d-progress");
+  const showProg = (b.status === "reading" || b.status === "paused") && b.pages;
+  pb.classList.toggle("hidden", !showProg);
+  if (showProg) {
+    pb.innerHTML = `
+      <b>Halaman ${b.currentPage || 0} dari ${b.pages}</b>
+      <div class="bar"><span style="width:${pct(b)}%"></span></div>
+      <div class="progress-row">
+        <label for="p-page" style="font-size:14px">Sampai halaman</label>
+        <input id="p-page" type="number" min="0" max="${b.pages}" value="${b.currentPage || 0}" inputmode="numeric">
+        <button type="button" class="btn ink" id="p-save" style="padding:9px 14px">Simpan</button>
+      </div>
+      <button type="button" class="btn ghost" id="p-done" style="margin-top:10px;width:100%">Tandai selesai</button>`;
+    $("p-save").addEventListener("click", async () => {
+      const v = Math.max(0, Math.min(b.pages, parseInt($("p-page").value, 10) || 0));
+      await safeSave({ ...b, currentPage: v, status: v >= b.pages ? "finished" : b.status, finishedAt: v >= b.pages ? today() : b.finishedAt || "" }, v >= b.pages ? "Selesai! Masuk rak Selesai" : "Halaman disimpan");
+      openDetail(id);
+    });
+    $("p-done").addEventListener("click", async () => {
+      await safeSave({ ...b, status: "finished", currentPage: b.pages, finishedAt: today() }, "Buku ditandai selesai");
+      openDetail(id);
+    });
+  }
+  resetDelete();
+  if (!$("detail").open) $("detail").showModal();
+}
+
+let delArmed = false, delT;
+function resetDelete() { delArmed = false; clearTimeout(delT); $("d-delete").textContent = "Hapus"; $("d-delete").classList.remove("armed"); }
+$("d-delete").addEventListener("click", async () => {
+  if (!delArmed) {
+    delArmed = true;
+    $("d-delete").textContent = "Ketuk lagi untuk hapus";
+    $("d-delete").classList.add("armed");
+    delT = setTimeout(resetDelete, 3500);
+    return;
+  }
+  const id = ui.openId;
+  $("detail").close();
+  try { await Store.remove(id); toast("Buku dihapus"); } catch (e) { toast("Gagal menghapus. Coba lagi."); }
+});
+$("d-close").addEventListener("click", () => $("detail").close());
+$("d-edit").addEventListener("click", () => { const id = ui.openId; $("detail").close(); openForm(id); });
+
+async function safeSave(book, msg) {
+  try { await Store.save(book); if (msg) toast(msg); return true; }
+  catch (e) { toast(Store.mode === "local" ? "Gagal menyimpan di browser ini." : "Gagal menyimpan. Periksa koneksi lalu coba lagi."); return false; }
+}
+
+/* =========================================================
+   FORM TAMBAH / UBAH
+   ========================================================= */
+$("f-bahasa").innerHTML = Object.entries(LANGS).map(([k, v]) => `<option value="${k}">${esc(v)}</option>`).join("");
+
+function segButtons(el, opts, value, onPick) {
+  el.innerHTML = opts.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${String(v) === String(value)}">${esc(l)}</button>`).join("");
+  el.querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+    el.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    btn.setAttribute("aria-pressed", "true");
+    onPick(btn.dataset.v);
+  }));
+}
+
+function syncFormVisibility() {
+  const s = ui.form.status;
+  $("wrap-current").classList.toggle("hidden", !(s === "reading" || s === "paused" || s === "dropped"));
+  $("wrap-finished").classList.toggle("hidden", s !== "finished");
+}
+
+function renderRate() {
+  const r = ui.form.rating || 0;
+  $("f-rate").innerHTML = [1, 2, 3, 4, 5].map((n) =>
+    `<button type="button" data-n="${n}" class="${n > r ? "off" : ""}" aria-label="${n} bintang" aria-pressed="${n === r}">★</button>`).join("");
+  $("f-rate").querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => {
+    const n = Number(btn.dataset.n);
+    ui.form.rating = ui.form.rating === n ? 0 : n;
+    renderRate();
+  }));
+}
+
+function spineColorKey(b) { return PALETTE[b.color] ? b.color : PKEYS[hash((b.id || "") + b.title) % PKEYS.length]; }
+
+function renderLook() {
+  const f = ui.form;
+  $("f-color").innerHTML = PKEYS.map((k) => `<button type="button" data-v="${k}" style="--sw:${PALETTE[k].c}" aria-pressed="${f.color === k}" aria-label="${PALETTE[k].name}" title="${PALETTE[k].name}"></button>`).join("");
+  $("f-color").querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => { f.color = btn.dataset.v; renderLook(); }));
+  $("f-style").innerHTML = STYLES.map((s) => `<button type="button" data-v="${s}" aria-pressed="${f.style === s}" aria-label="${STYLE_NAMES[s]}" title="${STYLE_NAMES[s]}"><span class="mini-spine" style="--ms:${spineBg({ ...f, style: s })}"></span></button>`).join("");
+  $("f-style").querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => { f.style = btn.dataset.v; renderLook(); }));
+  $("f-font").innerHTML = FKEYS.map((k) => {
+    const F = FONTS[k];
+    return `<button type="button" data-v="${k}" aria-pressed="${f.font === k}" style="font-family:${F.css.replace(/"/g, "'")};font-weight:${F.w};${F.it ? "font-style:italic;" : ""}${F.up ? "text-transform:uppercase;" : ""}">${esc(F.name)}</button>`;
+  }).join("");
+  $("f-font").querySelectorAll("button").forEach((btn) => btn.addEventListener("click", () => { f.font = btn.dataset.v; renderLook(); }));
+  renderPreview();
+}
+
+function renderPreview() {
+  const f = ui.form;
+  if (!f) return;
+  const box = $("f-preview");
+  const b = {
+    ...f,
+    id: f.id || "preview",
+    title: $("f-judul").value.trim() || "Judul buku",
+    author: $("f-penulis").value.trim() || "Penulis",
+    pages: parseInt($("f-hal").value, 10) || 320,
+    status: f.status
+  };
+  const avail = Math.max(200, Math.min(400, box.clientWidth - 28));
+  box.innerHTML = `<div class="pile">${spineHTML(b, avail, false)}</div>`;
+  fitText(box);
+}
+["f-judul", "f-penulis", "f-hal"].forEach((id) => $(id).addEventListener("input", renderPreview));
+
+function openForm(id) {
+  const b = id ? Store.books.find((x) => x.id === id) : null;
+  ui.form = b ? { ...b } : { id: null, title: "", author: "", status: "reading", lang: "id", pages: "", currentPage: "", rating: 0, note: "", style: STYLES[Math.floor(Math.random() * STYLES.length)], color: PKEYS[Math.floor(Math.random() * PKEYS.length)], tilt: 0, finishedAt: "" };
+  if (!PALETTE[ui.form.color]) ui.form.color = spineColorKey(ui.form);
+  const L0 = look(ui.form);
+  ui.form.style = L0.style;
+  ui.form.font = b ? L0.font : FKEYS[Math.floor(Math.random() * FKEYS.length)];
+  $("f-title").textContent = b ? "Ubah buku" : "Tambah buku";
+  $("f-save").textContent = b ? "Simpan perubahan" : "Simpan buku";
+  $("f-judul").value = ui.form.title;
+  $("f-penulis").value = ui.form.author;
+  $("f-bahasa").value = ui.form.lang;
+  $("f-hal").value = ui.form.pages || "";
+  $("f-current").value = ui.form.currentPage || "";
+  $("f-finished").value = ui.form.finishedAt || today();
+  $("f-note").value = ui.form.note || "";
+  $("err-judul").classList.add("hidden");
+  $("err-penulis").classList.add("hidden");
+  segButtons($("f-status"), Object.entries(STATUS), ui.form.status, (v) => { ui.form.status = v; syncFormVisibility(); renderPreview(); });
+  segButtons($("f-tilt"), TILTS, ui.form.tilt || 0, (v) => { ui.form.tilt = Number(v); });
+  renderLook();
+  renderRate();
+  syncFormVisibility();
+  $("form-sheet").showModal();
+  renderPreview();
+  if (!b) setTimeout(() => $("f-judul").focus(), 80);
+}
+
+$("f-cancel").addEventListener("click", () => $("form-sheet").close());
+
+$("book-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = ui.form;
+  f.title = $("f-judul").value.trim();
+  f.author = $("f-penulis").value.trim();
+  $("err-judul").classList.toggle("hidden", !!f.title);
+  $("err-penulis").classList.toggle("hidden", !!f.author);
+  if (!f.title) { $("f-judul").focus(); return; }
+  if (!f.author) { $("f-penulis").focus(); return; }
+  const pages = parseInt($("f-hal").value, 10);
+  const book = {
+    id: f.id || newId(),
+    title: f.title,
+    author: f.author,
+    lang: $("f-bahasa").value,
+    status: f.status,
+    pages: pages > 0 ? pages : 0,
+    currentPage: f.status === "finished" ? (pages > 0 ? pages : 0) : Math.max(0, Math.min(pages || 99999, parseInt($("f-current").value, 10) || 0)),
+    rating: f.rating || 0,
+    note: $("f-note").value.trim(),
+    style: STYLES.includes(f.style) ? f.style : "plain",
+    font: FONTS[f.font] ? f.font : "tegas",
+    color: PALETTE[f.color] ? f.color : "putih",
+    tilt: Number(f.tilt) || 0,
+    finishedAt: f.status === "finished" ? ($("f-finished").value || today()) : "",
+    createdAt: f.createdAt || Date.now()
+  };
+  $("f-save").disabled = true;
+  const ok = await safeSave(book, f.id ? "Perubahan disimpan" : "Buku ditambahkan ke rak");
+  $("f-save").disabled = false;
+  if (ok) $("form-sheet").close();
+});
+
+$("goal-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const v = parseInt($("g-target").value, 10);
+  if (!(v > 0)) { $("g-target").focus(); return; }
+  try { await Store.setTarget(v); toast("Target disimpan"); $("goal-sheet").close(); }
+  catch (err) { toast("Gagal menyimpan target. Coba lagi."); }
+});
+$("g-cancel").addEventListener("click", () => $("goal-sheet").close());
+
+// tutup sheet saat mengetuk area gelap di luarnya
+document.querySelectorAll("dialog.sheet").forEach((d) => d.addEventListener("click", (e) => { if (e.target === d) d.close(); }));
+
+/* =========================================================
+   REKAP TAHUNAN (gambar 1080 x 1920, pas untuk story)
+   ========================================================= */
+const downloadsP = (window.claude && typeof window.claude.use === "function")
+  ? window.claude.use("downloads").catch(() => null) : Promise.resolve(null);
+let recapBlob = null, recapYear = YEAR;
+
+function finishedIn(year) {
+  return Store.books
+    .filter((b) => b.status === "finished" && (b.finishedAt || "").startsWith(String(year)))
+    .sort((a, b) => (a.finishedAt || "").localeCompare(b.finishedAt || ""));
+}
+
+function openRecap() {
+  const years = new Set([YEAR]);
+  Store.books.forEach((b) => { if (b.status === "finished" && b.finishedAt) years.add(Number(b.finishedAt.slice(0, 4))); });
+  const list = [...years].filter(Boolean).sort((a, b) => b - a);
+  if (!finishedIn(recapYear).length) recapYear = list.find((y) => finishedIn(y).length) || YEAR;
+  $("r-year").innerHTML = list.map((y) => `<option value="${y}" ${y === recapYear ? "selected" : ""}>${y} (${finishedIn(y).length} buku)</option>`).join("");
+  $("recap-sheet").showModal();
+  drawRecap(recapYear);
+}
+$("r-year").addEventListener("change", (e) => { recapYear = Number(e.target.value); drawRecap(recapYear); });
+$("r-close").addEventListener("click", () => $("recap-sheet").close());
+
+function fontSpec(F, size) { return `${F.it ? "italic " : ""}${F.w} ${Math.round(size)}px ${F.css}`; }
+
+async function drawRecap(year) {
+  const cv = $("r-canvas");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const books = finishedIn(year);
+  recapBlob = null;
+  $("r-save").disabled = true;
+  $("r-note").textContent = "Menyiapkan gambar…";
+
+  if (document.fonts) {
+    const specs = new Set(['700 80px "Archivo"', '400 80px "Archivo"', '400 80px "Pinyon Script"']);
+    books.forEach((b) => specs.add(fontSpec(FONTS[look(b).font], 40)));
+    await Promise.all([...specs].map((f) => document.fonts.load(f).catch(() => null)));
+  }
+
+  ctx.fillStyle = "#3B5B8F";
+  ctx.fillRect(0, 0, W, H);
+
+  // tahun besar di kanan atas, dua baris
+  const yy = String(year);
+  ctx.fillStyle = "#151515";
+  ctx.textAlign = "right";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = '700 260px "Archivo", sans-serif';
+  ctx.fillText(yy.slice(0, 2), W - 70, 360);
+  ctx.fillText(yy.slice(2), W - 70, 590);
+
+  // "dalam bacaan" tegak
+  ctx.save();
+  ctx.translate(W - 150, 650);
+  ctx.rotate(Math.PI / 2);
+  ctx.textAlign = "left";
+  ctx.fillStyle = "#F7F5F0";
+  ctx.font = '400 92px "Archivo", sans-serif';
+  ctx.fillText("dalam bacaan", 0, 0);
+  ctx.restore();
+
+  // tumpukan buku
+  const left = 70, areaW = 660, floor = H - 190, top = 160;
+  ctx.strokeStyle = "rgba(247,245,240,.85)";
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(left - 10, floor + 2); ctx.lineTo(left + areaW + 20, floor + 2); ctx.stroke();
+
+  if (!books.length) {
+    ctx.fillStyle = "#F7F5F0";
+    ctx.textAlign = "left";
+    ctx.font = '400 44px "Archivo", sans-serif';
+    ctx.fillText(`Belum ada buku selesai`, left, floor - 80);
+    ctx.fillText(`di ${year}.`, left, floor - 24);
+  } else {
+    const thick = books.map((b) => Math.min(110, Math.max(40, (b.pages || 300) / 6)));
+    const total = thick.reduce((a, b) => a + b, 0);
+    const sc = Math.min(1.6, (floor - top) / total);
+    let y = floor;
+    books.forEach((b, i) => {
+      const h = thick[i] * sc;
+      const L = look(b);
+      const F = FONTS[L.font];
+      const v = spineColors({ ...b, style: L.style });
+      const w = areaW * (0.62 + (hash(b.id + b.title) % 34) / 100);
+      const room = Math.max(0, (areaW - w) / 2);
+      const x = left + room + (((hash(b.title + b.id) % 21) - 10) / 10) * Math.min(room, 30);
+      const tilt = ((b.tilt || 0) * 0.25) * Math.PI / 180;
+      y -= h;
+      ctx.save();
+      ctx.translate(x + w / 2, y + h / 2);
+      ctx.rotate(tilt);
+      ctx.translate(-w / 2, -h / 2);
+      const two = L.style === "split" || L.style === "invert";
+      const cut = two ? w * 0.63 : w;
+      ctx.fillStyle = v.c; ctx.fillRect(0, 0, cut, h);
+      if (two) { ctx.fillStyle = v.c2; ctx.fillRect(cut, 0, w - cut, h); }
+
+      // judul
+      const pad = h < 34 ? 14 : 22;
+      const titleMax = (two ? cut : w * 0.6) - pad * 2;
+      let size = Math.min(h * (L.font === "latin" ? 0.72 : L.font === "display" ? 0.66 : 0.5), 46);
+      const title = F.up ? b.title.toUpperCase() : b.title;
+      ctx.font = fontSpec(F, size);
+      while (ctx.measureText(title).width > titleMax && size > 9) { size -= 1; ctx.font = fontSpec(F, size); }
+      ctx.fillStyle = v.t;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+      ctx.fillText(title, pad, h / 2 + (L.font === "latin" ? size * 0.08 : 0));
+
+      // penulis
+      const aMax = (two ? (w - cut) : w * 0.4) - pad * 2 + (two ? 0 : pad);
+      let as = Math.min(h * 0.3, 24);
+      const authFont = (L.font === "klasik" || L.font === "elegan" || L.font === "mesin") ? F : FONTS.tegas;
+      const author = authFont.up ? b.author.toUpperCase() : b.author;
+      ctx.font = fontSpec({ ...authFont, w: authFont === FONTS.tegas ? 500 : authFont.w }, as);
+      while (ctx.measureText(author).width > aMax && as > 8) { as -= 1; ctx.font = fontSpec({ ...authFont, w: authFont === FONTS.tegas ? 500 : authFont.w }, as); }
+      ctx.fillStyle = v.t2;
+      ctx.textAlign = "right";
+      ctx.fillText(author, w - pad, h / 2);
+      ctx.restore();
+    });
+  }
+
+  // keterangan bawah
+  const pages = books.reduce((s, b) => s + (b.pages || 0), 0);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#F7F5F0";
+  ctx.font = '700 40px "Archivo", sans-serif';
+  ctx.fillText(`${books.length} buku`, left, H - 92);
+  ctx.font = '400 34px "Archivo", sans-serif';
+  ctx.fillText(`${pages.toLocaleString("id-ID")} halaman`, left, H - 46);
+  ctx.textAlign = "right";
+  ctx.font = '400 64px "Pinyon Script", cursive';
+  ctx.fillText("Lia’s Bookshelf", W - 70, H - 56);
+
+  $("r-note").textContent = books.length
+    ? `${books.length} buku selesai di ${year}, diurutkan dari yang pertama selesai (paling bawah).`
+    : `Tandai buku sebagai selesai dengan tanggal di ${year} supaya muncul di rekap.`;
+  cv.toBlob((blob) => {
+    if (year !== recapYear) return;
+    recapBlob = blob;
+    $("r-save").disabled = !blob;
+  }, "image/png");
+}
+
+$("r-save").addEventListener("click", async () => {
+  if (!recapBlob) return;
+  const filename = `rekap-bacaan-${recapYear}.png`;
+  const downloads = await downloadsP;
+  if (downloads) {
+    try { await downloads.save({ filename, data: recapBlob }); toast("Gambar rekap disimpan"); }
+    catch (e) {
+      if (e && e.code === "declined") return;
+      if (e && e.code === "host_unavailable") { toast("Aplikasi ini tidak bisa menyimpan file. Buka lewat browser atau komputer."); return; }
+      toast("Gambar belum bisa disimpan. Coba lagi sebentar.");
+    }
+    return;
+  }
+  // di luar claude.ai (mis. Vercel): unduh biasa
+  const url = URL.createObjectURL(recapBlob);
+  const a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+});
+
+/* =========================================================
+   CONTOH BUKU
+   ========================================================= */
+$("seed").addEventListener("click", async () => {
+  const btn = $("seed");
+  btn.disabled = true;
+  btn.textContent = "Mengisi rak…";
+  const base = Date.now();
+  for (let i = 0; i < SAMPLES.length; i++) {
+    const ok = await safeSave({ id: newId(), currentPage: 0, finishedAt: "", ...SAMPLES[i], createdAt: base + i });
+    if (!ok) break;
+  }
+  btn.disabled = false;
+  btn.textContent = "Isi dengan contoh buku";
+  toast("Contoh buku ditambahkan");
+});
+
+/* =========================================================
+   MULAI
+   ========================================================= */
+ui.view = readHash();
+Store.onChange(() => {
+  render();
+  if (ui.openId && $("detail").open && !Store.books.find((b) => b.id === ui.openId)) $("detail").close();
+});
+Store.init();
+
+let lastW = window.innerWidth, rt;
+window.addEventListener("resize", () => {
+  clearTimeout(rt);
+  rt = setTimeout(() => { if (window.innerWidth !== lastW) { lastW = window.innerWidth; if (ui.view === "rak" || ui.view === "web") render(); } }, 150);
+});
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (ui.view === "rak" || ui.view === "web") render(); });
+</script>
+</body>
+</html>
