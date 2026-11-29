@@ -383,6 +383,44 @@
   body.readonly #d-edit, body.readonly #d-delete, body.readonly #d-progress .progress-row,
   body.readonly #p-done, body.readonly .goal-edit { display: none !important; }
 
+  /* ---------- Pilihan susunan ---------- */
+  .layout-toggle { display: flex; align-items: center; gap: 6px; padding: 12px 20px 0; }
+  .layout-toggle.in-web { padding: 16px 0 0; }
+  .lt-label { font-size: 13px; opacity: .8; margin-right: 4px; }
+  .layout-toggle button {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; border: 1.5px solid var(--paper); color: var(--paper);
+    border-radius: 999px; padding: 5px 12px 5px 9px; font-size: 14px;
+  }
+  .layout-toggle button svg { width: 18px; height: 18px; }
+  .layout-toggle button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+
+  /* ---------- Rak berdiri (vertikal) ---------- */
+  .shelfrow {
+    display: flex; justify-content: center; align-items: flex-end;
+    gap: 4px; padding-top: 34px; border-bottom: 1.5px solid var(--paper);
+  }
+  .shelfrow .spine {
+    margin: 0 var(--mr) 0 var(--ml);
+    transform-origin: 50% 100%;
+    transform: rotate(var(--tilt)) translateY(var(--lift));
+  }
+  .shelfrow .spine:hover, .shelfrow .spine:focus-visible { --lift: -8px; }
+  .shelfrow .face { writing-mode: vertical-rl; padding: 12px 2px; gap: 8px; }
+  .shelfrow .face .t { max-width: none; max-inline-size: 62%; white-space: normal; text-overflow: clip; line-height: 1.02; }
+  .shelfrow .face .a { max-width: none; max-inline-size: 42%; }
+  .shelfrow .spine.f-latin .t { white-space: nowrap; }
+  .shelfrow .spine.s-split, .shelfrow .spine.s-invert { background: linear-gradient(to bottom, var(--c) 0 63%, var(--c2) 63% 100%); }
+  .shelfrow .spine.s-split .t, .shelfrow .spine.s-invert .t { max-width: none; max-inline-size: 54%; }
+  .shelfrow .spine.s-split .a, .shelfrow .spine.s-invert .a { max-width: none; max-inline-size: 34%; }
+  .shelfrow .spine[data-status="reading"]::after {
+    right: auto; left: calc(50% - 5px); top: -16px;
+    width: 10px; height: 24px;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);
+  }
+  .preview .shelfrow { border-bottom: 0; padding-top: 18px; }
+  .preview .shelfrow .spine { display: block; }
+
   /* ---------- Aksi di Rak ---------- */
   .quick { display: flex; gap: 8px; padding: 0 20px; flex-wrap: wrap; }
   .quick .btn { padding: 8px 14px; font-size: 14px; }
@@ -422,7 +460,7 @@
     min-height: calc(100vh - 56px);
   }
   .web-side { align-self: start; position: sticky; top: calc(32px + env(safe-area-inset-top, 0px)); }
-  .web-logo { margin: 0; font-family: "Pinyon Script", cursive; font-weight: 400; font-size: clamp(64px, 8vw, 104px); line-height: .95; }
+  .web-logo { margin: 0; font-family: "Pinyon Script", cursive; font-weight: 400; font-size: clamp(56px, 7vw, 92px); line-height: .95; overflow-wrap: break-word; }
   .web-sub { margin: 14px 0 0; font-size: 17px; opacity: .9; max-width: 30ch; }
   .web-num { margin-top: 28px; display: flex; gap: 28px; }
   .web-num b { display: block; font-family: "Bodoni Moda", serif; font-size: 40px; line-height: 1; }
@@ -496,6 +534,11 @@
     </div>
     <div class="section-label"><span>Di rak</span><small id="shelf-count"></small></div>
     <div class="chips" id="shelf-chips" role="group" aria-label="Saring rak menurut status"></div>
+    <div class="layout-toggle" role="group" aria-label="Susunan buku">
+      <span class="lt-label">Susunan</span>
+      <button type="button" data-layout="pile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="15" width="16" height="5"/><rect x="6" y="9.5" width="13" height="5"/><rect x="5" y="4" width="11" height="5"/></svg>Tumpuk</button>
+      <button type="button" data-layout="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="6" width="4" height="14"/><rect x="10" y="4" width="4" height="16"/><path d="M15.5 20l1.2-13.5 3.6.4-1.2 13.1"/></svg>Berdiri</button>
+    </div>
     <div class="library" id="library"></div>
   </section>
 
@@ -524,6 +567,11 @@
         <p class="web-sub">Tumpukan buku yang sudah, sedang, dan ingin dibaca. Ketuk buku untuk membaca catatannya.</p>
         <div class="web-num" id="web-num"></div>
         <div class="chips" id="web-chips" role="group" aria-label="Saring tumpukan menurut status"></div>
+        <div class="layout-toggle in-web" role="group" aria-label="Susunan buku">
+      <span class="lt-label">Susunan</span>
+      <button type="button" data-layout="pile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="15" width="16" height="5"/><rect x="6" y="9.5" width="13" height="5"/><rect x="5" y="4" width="11" height="5"/></svg>Tumpuk</button>
+      <button type="button" data-layout="shelf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 20h18"/><rect x="5" y="6" width="4" height="14"/><rect x="10" y="4" width="4" height="16"/><path d="M15.5 20l1.2-13.5 3.6.4-1.2 13.1"/></svg>Berdiri</button>
+    </div>
         <button type="button" class="auth-btn js-auth hidden" style="margin-top:22px">Masuk</button>
       </div>
       <div class="web-library" id="web-library"></div>
@@ -976,7 +1024,9 @@ function toast(msg) {
 /* =========================================================
    STATE UI & NAVIGASI
    ========================================================= */
-const ui = { view: "rak", shelfFilter: "all", listFilter: "all", webFilter: "all", q: "", openId: null, form: null };
+let savedLayout = "pile";
+try { savedLayout = localStorage.getItem("lias:layout") === "shelf" ? "shelf" : "pile"; } catch (e) { /* abaikan */ }
+const ui = { layout: savedLayout, view: "rak", shelfFilter: "all", listFilter: "all", webFilter: "all", q: "", openId: null, form: null };
 const VIEWS = ["rak", "daftar", "statistik", "web"];
 
 function readHash() {
@@ -1054,9 +1104,15 @@ function renderWeb() {
   const list = B.filter((b) => ui.webFilter === "all" || b.status === ui.webFilter).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
   const lib = $("web-library");
   if (!list.length) { lib.innerHTML = `<p class="empty">Tidak ada buku dengan status ini.</p>`; return; }
-  const avail = Math.min(620, lib.clientWidth - 40);
-  const k = avail > 480 ? 1.35 : 1.1;
-  lib.innerHTML = `<div class="pile">${list.map((b) => spineHTML(b, avail, true, k)).join("")}</div>`;
+  syncLayoutButtons();
+  if (ui.layout === "shelf") {
+    const width = lib.clientWidth - 8;
+    lib.innerHTML = shelfRowsHTML(list, width, width > 560 ? 0.95 : 0.6);
+  } else {
+    const avail = Math.min(620, lib.clientWidth - 40);
+    const k = avail > 480 ? 1.35 : 1.1;
+    lib.innerHTML = `<div class="pile">${list.map((b) => spineHTML(b, avail, true, k)).join("")}</div>`;
+  }
   fitText(lib);
 }
 
@@ -1103,23 +1159,71 @@ function geometry(b, avail, k = 1) {
   return { w, h, x, tilt, fs, fa, fss };
 }
 
-function spineHTML(b, avail, interactive = true, k = 1) {
-  const g = geometry(b, avail, k);
+function geometryV(b, scale) {
+  const w = Math.round(Math.min(78, Math.max(28, (b.pages || 300) / 7)) * scale);
+  const h = Math.round((300 + (hash((b.id || "") + b.title) % 130)) * scale);
+  const tilt = b.tilt || 0;
+  const lean = Math.ceil(h * Math.sin(Math.abs(tilt) * Math.PI / 180));
+  const room = (b.style === "split" || b.style === "invert") ? 0.5 : 0.58;
+  let fs = Math.min(w * 0.46, 24 * scale);
+  if (b.title.length * fs * 0.66 > h * room) {
+    const lines = w >= fs * 2.6 ? 2 : 1;
+    fs = Math.max(8, Math.min(fs, (h * room * lines) / (b.title.length * 0.66), w / (lines * 1.3)));
+  }
+  const fa = Math.max(7.5, Math.min(fs * 0.55, w * 0.3, (h * 0.34) / (Math.max(1, b.author.length) * 0.74)));
+  const fss = Math.max(8, Math.min(w * 0.62, (h * 0.5) / (Math.max(1, b.title.length) * 0.5)));
+  return { w, h, x: 0, tilt, fs, fa, fss, ml: tilt < 0 ? lean : 0, mr: tilt > 0 ? lean : 0 };
+}
+
+function spineHTML(b, avail, interactive = true, k = 1, vertical = false) {
+  const g = vertical ? geometryV(b, k) : { ...geometry(b, avail, k), ml: 0, mr: 0 };
   const L = look(b);
   const v = spineColors({ ...b, style: L.style });
   const o = L.font === "latin" ? `<span class="o" aria-hidden="true">✦</span>` : "";
-  const vars = `--c:${v.c};--t:${v.t};--c2:${v.c2};--t2:${v.t2};--w:${g.w}px;--h:${g.h}px;--x:${interactive ? g.x : 0}px;--tilt:${g.tilt}deg;--fs:${g.fs.toFixed(1)}px;--fa:${g.fa.toFixed(1)}px;--fss:${g.fss.toFixed(1)}px`;
+  const vars = `--c:${v.c};--t:${v.t};--c2:${v.c2};--t2:${v.t2};--w:${g.w}px;--h:${g.h}px;--x:${interactive ? g.x : 0}px;--tilt:${g.tilt}deg;--fs:${g.fs.toFixed(1)}px;--fa:${g.fa.toFixed(1)}px;--fss:${g.fss.toFixed(1)}px;--ml:${g.ml}px;--mr:${g.mr}px`;
   const inner = `<span class="face">${o}<span class="t">${esc(b.title)}</span><span class="a">${esc(b.author)}</span></span>`;
   return interactive
     ? `<button type="button" class="spine s-${L.style} f-${L.font}" data-id="${esc(b.id)}" data-status="${esc(b.status)}" aria-label="${esc(`${b.title}, ${b.author}. ${STATUS[b.status] || ""}`)}" style="${vars}">${inner}</button>`
     : `<span class="spine s-${L.style} f-${L.font}" data-status="${esc(b.status)}" style="${vars}" aria-hidden="true">${inner}</span>`;
 }
 
+// rak berdiri: buku dipecah per baris rak sesuai lebar layar
+function shelfRowsHTML(list, width, scale) {
+  const gap = 4;
+  const rows = [[]];
+  let used = 0;
+  list.forEach((b) => {
+    const g = geometryV(b, scale);
+    const outer = g.w + g.ml + g.mr + gap;
+    if (used + outer > width && rows[rows.length - 1].length) { rows.push([]); used = 0; }
+    rows[rows.length - 1].push(b);
+    used += outer;
+  });
+  return rows.map((row) => `<div class="shelfrow">${row.map((b) => spineHTML(b, width, true, scale, true)).join("")}</div>`).join("");
+}
+
+function syncLayoutButtons() {
+  document.querySelectorAll("[data-layout]").forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.layout === ui.layout)));
+}
+document.addEventListener("click", (e) => {
+  const btn = e.target.closest("[data-layout]");
+  if (!btn) return;
+  ui.layout = btn.dataset.layout;
+  try { localStorage.setItem("lias:layout", ui.layout); } catch (err) { /* abaikan */ }
+  render();
+});
+
 function renderShelf(list) {
   const lib = $("library");
+  syncLayoutButtons();
   if (!list.length) { lib.innerHTML = `<p class="empty" style="padding:30px 10px">Tidak ada buku dengan status ini.</p>`; return; }
-  const avail = Math.min(440, lib.clientWidth - 40);
-  lib.innerHTML = `<div class="pile">${list.map((b) => spineHTML(b, avail)).join("")}</div>`;
+  if (ui.layout === "shelf") {
+    const width = lib.clientWidth - 8;
+    lib.innerHTML = shelfRowsHTML(list, width, width < 380 ? 0.56 : 0.64);
+  } else {
+    const avail = Math.min(440, lib.clientWidth - 40);
+    lib.innerHTML = `<div class="pile">${list.map((b) => spineHTML(b, avail)).join("")}</div>`;
+  }
   fitText(lib);
 }
 
@@ -1321,7 +1425,9 @@ function renderPreview() {
     status: f.status
   };
   const avail = Math.max(200, Math.min(400, box.clientWidth - 28));
-  box.innerHTML = `<div class="pile">${spineHTML(b, avail, false)}</div>`;
+  box.innerHTML = ui.layout === "shelf"
+    ? `<div class="shelfrow">${spineHTML(b, avail, false, 0.62, true)}</div>`
+    : `<div class="pile">${spineHTML(b, avail, false)}</div>`;
   fitText(box);
 }
 ["f-judul", "f-penulis", "f-hal"].forEach((id) => $(id).addEventListener("input", renderPreview));
